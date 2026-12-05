@@ -1,0 +1,160 @@
+{% extends "layouts.admin" %}
+
+{% block title %}Kurasi Berita — FreeBerita Admin{% endblock %}
+
+{% block content %}
+<div class="vb-admin-topbar">
+    <div>
+        <div class="vb-overline" style="color: var(--vb-secondary);">Moderasi &amp; Headline</div>
+        <h1 class="vb-headline">Kurasi Berita ({{ pagination_meta.total }})</h1>
+    </div>
+    <a href="/admin/articles/create" class="vb-btn vb-btn--primary">+ Tulis Berita Manual</a>
+</div>
+
+<form method="GET" action="/admin/articles" class="vb-card" data-loading-target="#articles-table-panel" style="border-color: var(--vb-primary); margin-bottom: 24px; padding: 16px;">
+    <div class="vb-grid-3" style="grid-template-columns: 1.5fr 1fr 1fr 1fr auto; gap: 12px; align-items: end;">
+        <div class="vb-field" style="margin-bottom: 0;">
+            <label class="vb-label" for="q">Cari Judul / Ringkasan</label>
+            <input id="q" name="q" type="text" class="vb-input" value="{{ filters.q }}" placeholder="Kata kunci...">
+        </div>
+        <div class="vb-field" style="margin-bottom: 0;">
+            <label class="vb-label" for="category_id">Kategori</label>
+            <select id="category_id" name="category_id" class="vb-select">
+                <option value="">Semua Kategori</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}" {{ 'selected' if filters.category_id == cat.id }}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="vb-field" style="margin-bottom: 0;">
+            <label class="vb-label" for="source_type">Tipe Sumber</label>
+            <select id="source_type" name="source_type" class="vb-select">
+                <option value="" {{ 'selected' if filters.source_type == '' }}>Semua Tipe</option>
+                <option value="rss" {{ 'selected' if filters.source_type == 'rss' }}>RSS Feed</option>
+                <option value="manual" {{ 'selected' if filters.source_type == 'manual' }}>Berita Manual</option>
+            </select>
+        </div>
+        <div class="vb-field" style="margin-bottom: 0;">
+            <label class="vb-label" for="status">Status</label>
+            <select id="status" name="status" class="vb-select">
+                <option value="" {{ 'selected' if filters.status == '' }}>Semua Status</option>
+                <option value="pinned" {{ 'selected' if filters.status == 'pinned' }}>Pinned Hero</option>
+                <option value="hidden" {{ 'selected' if filters.status == 'hidden' }}>Disembunyikan (Hidden)</option>
+                <option value="visible" {{ 'selected' if filters.status == 'visible' }}>Tayang Publik</option>
+            </select>
+        </div>
+        <button type="submit" class="vb-btn vb-btn--primary" style="height: 44px;">FILTER</button>
+    </div>
+</form>
+
+<div id="articles-table-panel">
+    <div class="vb-skeleton-overlay" style="margin-bottom: 24px;">
+        <div class="vb-skeleton vb-skeleton-line vb-skeleton-line--title"></div>
+        <div class="vb-skeleton vb-skeleton-line"></div>
+        <div class="vb-skeleton vb-skeleton-line"></div>
+    </div>
+
+    <div class="vb-loaded-content vb-table-wrap">
+        <table class="vb-table">
+            <thead>
+                <tr>
+                    <th>Artikel</th>
+                    <th>Kategori &amp; Tipe</th>
+                    <th>Status</th>
+                    <th>Klik</th>
+                    <th>Aksi Kurasi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in articles %}
+                    <tr>
+                        <td style="max-width: 420px;">
+                            <div style="font-weight: 700; line-height: 1.35;">{{ item.title }}</div>
+                            <div class="vb-caption">
+                                {{ item.source_name }}
+                                {% if item.author_name %} &bull; Penulis: {{ item.author_name }}{% endif %}
+                                &bull; {{ item.published_at }}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="vb-overline">{{ item.category_name }}</div>
+                            <div class="vb-mono vb-caption">{{ 'MANUAL' if item.is_manual else 'RSS' }}</div>
+                        </td>
+                        <td>
+                            <div class="vb-actions-row">
+                                {% if item.is_pinned %}
+                                    <span class="vb-status vb-status--warning">PINNED HERO</span>
+                                {% endif %}
+                                {% if item.is_hidden %}
+                                    <span class="vb-status vb-status--error">HIDDEN</span>
+                                {% else %}
+                                    <span class="vb-status vb-status--success">TAYANG</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td class="vb-mono" style="font-weight: 700;">{{ item.click_count }}</td>
+                        <td>
+                            <div class="vb-actions-row">
+                                {% if item.is_pinned %}
+                                    <form method="POST" action="/admin/articles/{{ item.id }}/pin" style="margin: 0;">
+                                        {{ csrf_field() }}
+                                        <input type="hidden" name="_method" value="DELETE">
+                                        <button type="submit" class="vb-btn vb-btn--secondary vb-btn--sm">Lepas Pin</button>
+                                    </form>
+                                {% else %}
+                                    <form method="POST" action="/admin/articles/{{ item.id }}/pin" style="margin: 0;">
+                                        {{ csrf_field() }}
+                                        <button type="submit" class="vb-btn vb-btn--primary vb-btn--sm" {{ 'disabled' if item.is_hidden }}>Pin Hero</button>
+                                    </form>
+                                {% endif %}
+
+                                {% if item.is_hidden %}
+                                    <form method="POST" action="/admin/articles/{{ item.id }}/hide" style="margin: 0;">
+                                        {{ csrf_field() }}
+                                        <input type="hidden" name="_method" value="DELETE">
+                                        <button type="submit" class="vb-btn vb-btn--secondary vb-btn--sm">Unhide</button>
+                                    </form>
+                                {% else %}
+                                    <form method="POST" action="/admin/articles/{{ item.id }}/hide" style="margin: 0;">
+                                        {{ csrf_field() }}
+                                        <button type="submit" class="vb-btn vb-btn--secondary vb-btn--sm">Hide</button>
+                                    </form>
+                                {% endif %}
+
+                                {% if item.is_manual %}
+                                    <a href="/admin/articles/{{ item.id }}/edit" class="vb-btn vb-btn--secondary vb-btn--sm">Edit</a>
+                                    <form method="POST" action="/admin/articles/{{ item.id }}" style="margin: 0;" onsubmit="return confirm('Hapus permanen berita manual ini?');">
+                                        {{ csrf_field() }}
+                                        <input type="hidden" name="_method" value="DELETE">
+                                        <button type="submit" class="vb-btn vb-btn--destructive vb-btn--sm">Hapus</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="vb-caption" style="text-align: center; padding: 32px;">
+                            Tidak ada artikel yang cocok dengan filter ini.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if pagination_meta.last_page > 1 %}
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+        <span class="vb-mono vb-caption">Halaman {{ pagination_meta.current_page }} dari {{ pagination_meta.last_page }}</span>
+        <div class="vb-actions-row">
+            {% if pagination_meta.prev_url %}
+                <a href="{{ pagination_meta.prev_url }}" class="vb-btn vb-btn--secondary vb-btn--sm">&larr; Sebelumnya</a>
+            {% endif %}
+            {% if pagination_meta.next_url %}
+                <a href="{{ pagination_meta.next_url }}" class="vb-btn vb-btn--secondary vb-btn--sm">Berikutnya &rarr;</a>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "layouts.admin" %}
+
+{% block title %}Blacklist Kata Kunci — FreeBerita Admin{% endblock %}
+
+{% block content %}
+<div class="vb-admin-topbar">
+    <div>
+        <div class="vb-overline" style="color: var(--vb-secondary);">Filter Clickbait &amp; Promosi</div>
+        <h1 class="vb-headline">Blacklist Kata Kunci</h1>
+    </div>
+</div>
+
+<div class="vb-grid-2" style="grid-template-columns: 1.4fr 1fr;">
+    <section>
+        <h2 class="vb-subhead" style="margin-bottom: 12px;">Daftar Kata Terlarang</h2>
+        <div class="vb-table-wrap">
+            <table class="vb-table">
+                <thead>
+                    <tr>
+                        <th>Kata Kunci (Whole-Word)</th>
+                        <th>Ditambahkan</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in keywords %}
+                        <tr>
+                            <td class="vb-mono" style="font-weight: 700;">{{ item.keyword }}</td>
+                            <td class="vb-mono vb-caption">{{ item.created_at }}</td>
+                            <td>
+                                <form method="POST" action="/admin/blacklist/{{ item.id }}" style="margin: 0;" onsubmit="return confirm('Hapus kata kunci {{ item.keyword }}?');">
+                                    {{ csrf_field() }}
+                                    <input type="hidden" name="_method" value="DELETE">
+                                    <button type="submit" class="vb-btn vb-btn--destructive vb-btn--sm">Hapus</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="3" class="vb-caption" style="text-align: center; padding: 28px;">
+                                Belum ada kata kunci di daftar blacklist.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="vb-card vb-card--elevated" style="border-color: var(--vb-primary); border-top-color: var(--vb-secondary); align-self: start;">
+        <h2 class="vb-subhead" style="margin-bottom: 12px;">Tambah Kata Terlarang</h2>
+        <p class="vb-body-small" style="color: var(--vb-text-secondary); margin-bottom: 16px;">
+            Pencocokan memakai kata utuh (case-insensitive). Artikel RSS baru maupun yang sudah ada dengan kata ini akan langsung disembunyikan.
+        </p>
+        <form method="POST" action="/admin/blacklist">
+            {{ csrf_field() }}
+
+            <div class="vb-field">
+                <label class="vb-label" for="keyword">Kata Kunci</label>
+                <input
+                    id="keyword"
+                    name="keyword"
+                    type="text"
+                    class="vb-input vb-mono {{ 'is-invalid' if error('keyword') }}"
+                    value="{{ old('keyword') }}"
+                    placeholder="Contoh: judi, slot, promo"
+                    required
+                >
+                {% if error("keyword") %}
+                    <div class="vb-error-text">{{ error("keyword") }}</div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="vb-btn vb-btn--primary" style="width: 100%;">TAMBAH KE BLACKLIST</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

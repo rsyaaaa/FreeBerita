@@ -1,0 +1,129 @@
+{% extends "layouts.admin" %}
+
+{% block title %}Dashboard — FreeBerita Admin{% endblock %}
+
+{% block content %}
+<div class="vb-admin-topbar">
+    <div>
+        <div class="vb-overline" style="color: var(--vb-secondary);">Pusat Kendali Redaksi</div>
+        <h1 class="vb-headline">Ringkasan Dashboard</h1>
+    </div>
+    <div class="vb-actions-row">
+        <a href="/admin/articles/create" class="vb-btn vb-btn--secondary vb-btn--sm">+ Tulis Berita Manual</a>
+        <form method="POST" action="/admin/sources/sync" data-loading-target="#dashboard-sync-panel" style="margin: 0;">
+            {{ csrf_field() }}
+            <button type="submit" class="vb-btn vb-btn--primary vb-btn--sm" data-busy-text="MENYINKRONKAN...">
+                SYNC SEKARANG
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="vb-metrics-grid">
+    <div class="vb-metric-card">
+        <div class="vb-overline">Artikel Aktif</div>
+        <div class="vb-metric-value">{{ active_articles_count }}</div>
+        <div class="vb-caption">Tayang di portal publik</div>
+    </div>
+    <div class="vb-metric-card">
+        <div class="vb-overline">Sumber RSS Aktif vs Error</div>
+        <div class="vb-metric-value">{{ active_sources_count }} <span style="font-size: 20px; color: var(--vb-error);">/ {{ error_sources_count }} err</span></div>
+        <div class="vb-caption">Status penarikan feed</div>
+    </div>
+    <div class="vb-metric-card">
+        <div class="vb-overline">Total Klik Pembaca</div>
+        <div class="vb-metric-value">{{ total_clicks }}</div>
+        <div class="vb-caption">Akumulasi kunjungan preview</div>
+    </div>
+    <div class="vb-metric-card">
+        <div class="vb-overline">Waktu Sync Terakhir</div>
+        <div class="vb-mono" style="font-size: 16px; font-weight: 700; margin: 14px 0 8px;">{{ last_synced_label }}</div>
+        <div class="vb-caption">Otomatis tiap 15 menit</div>
+    </div>
+</div>
+
+<div id="dashboard-sync-panel">
+    <div class="vb-skeleton-overlay" style="margin-bottom: 24px;">
+        <div class="vb-skeleton vb-skeleton-line vb-skeleton-line--title"></div>
+        <div class="vb-skeleton vb-skeleton-line"></div>
+        <div class="vb-skeleton vb-skeleton-line vb-skeleton-line--short"></div>
+    </div>
+
+    <div class="vb-loaded-content vb-grid-2">
+        <section>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h2 class="vb-subhead">Top 10 Berita Terpopuler</h2>
+                <a href="/admin/articles" class="vb-btn vb-btn--ghost vb-btn--sm">Lihat Semua &rarr;</a>
+            </div>
+            <div class="vb-table-wrap">
+                <table class="vb-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Judul &amp; Sumber</th>
+                            <th>Kategori</th>
+                            <th>Klik</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in top_articles %}
+                            <tr>
+                                <td class="vb-mono">{{ loop.index }}</td>
+                                <td>
+                                    <div style="font-weight: 700; line-height: 1.35;">{{ item.title }}</div>
+                                    <div class="vb-caption">{{ item.source_name }} &bull; {{ item.published_at }}</div>
+                                </td>
+                                <td><span class="vb-overline">{{ item.category_name }}</span></td>
+                                <td class="vb-mono" style="font-weight: 700;">{{ item.click_count }}</td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="vb-caption" style="text-align: center; padding: 28px;">
+                                    Belum ada artikel. Klik "SYNC SEKARANG" untuk menarik berita RSS.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h2 class="vb-subhead">Log Error RSS Terbaru</h2>
+                <a href="/admin/sources" class="vb-btn vb-btn--ghost vb-btn--sm">Kelola Sumber &rarr;</a>
+            </div>
+            <div class="vb-table-wrap">
+                <table class="vb-table">
+                    <thead>
+                        <tr>
+                            <th>Sumber Media</th>
+                            <th>Status</th>
+                            <th>Detail Error</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for src in error_sources %}
+                            <tr>
+                                <td>
+                                    <div style="font-weight: 700;">{{ src.name }}</div>
+                                    <div class="vb-mono vb-caption">{{ src.last_synced_at }}</div>
+                                </td>
+                                <td><span class="vb-status vb-status--error">ERROR</span></td>
+                                <td class="vb-body-small" style="color: var(--vb-error);">{{ src.last_error }}</td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="3" style="text-align: center; padding: 28px;">
+                                    <span class="vb-status vb-status--success">SEMUA FEED SEHAT</span>
+                                    <div class="vb-caption" style="margin-top: 8px;">Tidak ada error sinkronisasi tercatat.</div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

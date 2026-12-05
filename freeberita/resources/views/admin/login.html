@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login Admin — FreeBerita</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/voicebox.css">
+</head>
+<body style="min-height: 100vh; display: grid; place-items: center; padding: 24px;">
+<div style="width: 100%; max-width: 440px;">
+    <div style="margin-bottom: 24px; text-align: left;">
+        <a href="/" class="vb-logo">FREEBERITA<span class="vb-logo-dot">.</span></a>
+        <p class="vb-caption" style="margin-top: 8px;">Berita Gratis Untuk Semua, Cepat Dan Update.</p>
+    </div>
+
+    <div class="vb-card vb-card--elevated" style="border-color: var(--vb-primary); border-top-color: var(--vb-secondary);">
+        <div class="vb-overline" style="color: var(--vb-secondary); margin-bottom: 6px;">Akses Terbatas</div>
+        <h1 class="vb-subhead" style="margin-bottom: 20px;">Masuk Dashboard Redaksi</h1>
+
+        {% if error("username") %}
+            <div class="vb-alert vb-alert--error" style="margin-bottom: 16px;">
+                <span>{{ error("username") }}</span>
+            </div>
+        {% endif %}
+
+        <form method="POST" action="/admin/login">
+            {{ csrf_field() }}
+
+            <div class="vb-field">
+                <label class="vb-label" for="username">Username</label>
+                <input
+                    id="username"
+                    name="username"
+                    type="text"
+                    class="vb-input {{ 'is-invalid' if error('username') }}"
+                    value="{{ old('username') }}"
+                    placeholder="rasya atau rasky"
+                    autocomplete="username"
+                    required
+                    autofocus
+                >
+            </div>
+
+            <div class="vb-field">
+                <label class="vb-label" for="password">Password</label>
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    class="vb-input {{ 'is-invalid' if error('password') }}"
+                    placeholder="Masukkan password"
+                    autocomplete="current-password"
+                    required
+                >
+                {% if error("password") %}
+                    <div class="vb-error-text">{{ error("password") }}</div>
+                {% endif %}
+            </div>
+
+            <div class="vb-field">
+                <label class="vb-checkbox-row">
+                    <input type="checkbox" name="remember" value="1" class="vb-checkbox" style="margin-right: 10px;">
+                    <span>Ingat sesi login saya</span>
+                </label>
+            </div>
+
+            <button type="submit" class="vb-btn vb-btn--primary" style="width: 100%;" data-busy-text="MEMVERIFIKASI...">
+                MASUK DASHBOARD
+            </button>
+        </form>
+    </div>
+
+    <div style="margin-top: 16px; display: flex; justify-content: space-between; align-items: center;">
+        <a href="/" class="vb-btn vb-btn--ghost vb-btn--sm">&larr; Kembali ke Beranda</a>
+        <span class="vb-mono vb-caption">VoiceBox Editorial UI</span>
+    </div>
+</div>
+<script src="/js/voicebox.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+{% extends "layouts.admin" %}
+
+{% block title %}{{ 'Edit Berita Manual' if is_edit else 'Tulis Berita Manual' }} — FreeBerita Admin{% endblock %}
+
+{% block content %}
+<div class="vb-admin-topbar">
+    <div>
+        <div class="vb-overline" style="color: var(--vb-secondary);">Redaksi Mandiri</div>
+        <h1 class="vb-headline">{{ 'Edit Berita Manual' if is_edit else 'Tulis Berita Manual' }}</h1>
+    </div>
+    <a href="/admin/articles" class="vb-btn vb-btn--secondary vb-btn--sm">&larr; Kembali ke Daftar</a>
+</div>
+
+<div class="vb-card vb-card--elevated" style="border-color: var(--vb-primary); border-top-color: var(--vb-secondary); max-width: 920px;">
+    <form
+        method="POST"
+        action="{{ '/admin/articles/' ~ article.id if is_edit else '/admin/articles' }}"
+        enctype="multipart/form-data"
+    >
+        {{ csrf_field() }}
+        {% if is_edit %}
+            <input type="hidden" name="_method" value="PUT">
+        {% endif %}
+
+        <div class="vb-field">
+            <label class="vb-label" for="title">Judul Berita / Opini</label>
+            <input
+                id="title"
+                name="title"
+                type="text"
+                class="vb-input {{ 'is-invalid' if error('title') }}"
+                value="{{ old('title', article.title if is_edit else '') }}"
+                placeholder="Masukkan judul editorial yang tajam..."
+                required
+            >
+            {% if error("title") %}
+                <div class="vb-error-text">{{ error("title") }}</div>
+            {% endif %}
+        </div>
+
+        <div class="vb-grid-2">
+            <div class="vb-field">
+                <label class="vb-label" for="category_id">Kategori</label>
+                <select id="category_id" name="category_id" class="vb-select" required>
+                    {% set selected_cat = old('category_id', article.category_id if is_edit else '') %}
+                    {% for cat in categories %}
+                        <option value="{{ cat.id }}" {{ 'selected' if selected_cat == cat.id }}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="vb-field">
+                <label class="vb-label" for="author_name">Nama Penulis (Sumber: Redaksi FreeBerita)</label>
+                <input
+                    id="author_name"
+                    name="author_name"
+                    type="text"
+                    class="vb-input"
+                    value="{{ old('author_name', default_author) }}"
+                    placeholder="{{ default_author }}"
+                >
+            </div>
+        </div>
+
+        <div class="vb-field">
+            <label class="vb-label" for="summary">Ringkasan Pembuka (Lede)</label>
+            <textarea
+                id="summary"
+                name="summary"
+                class="vb-textarea {{ 'is-invalid' if error('summary') }}"
+                style="min-height: 90px;"
+                placeholder="Ringkasan singkat yang muncul di beranda dan kutipan atas..."
+                required
+            >{{ old('summary', article.summary if is_edit else '') }}</textarea>
+            {% if error("summary") %}
+                <div class="vb-error-text">{{ error("summary") }}</div>
+            {% endif %}
+        </div>
+
+        <div class="vb-field">
+            <label class="vb-label" for="content">Isi Artikel Lengkap (Mendukung Markdown ringan)</label>
+            <textarea
+                id="content"
+                name="content"
+                class="vb-textarea {{ 'is-invalid' if error('content') }}"
+                style="min-height: 260px;"
+                placeholder="Tulis isi lengkap berita/opini. Gunakan ## Subjudul, **tebal**, *miring*, > kutipan, atau - daftar..."
+                required
+            >{{ old('content', article.content|default('') if is_edit else '') }}</textarea>
+            {% if error("content") %}
+                <div class="vb-error-text">{{ error("content") }}</div>
+            {% endif %}
+        </div>
+
+        <div class="vb-card" style="border-color: var(--vb-border-medium); background: var(--vb-surface); margin-bottom: 20px;">
+            <div class="vb-label" style="margin-bottom: 10px;">Gambar Thumbnail (Semua Format Kecuali GIF)</div>
+
+            {% set current_thumb = article.thumbnail if is_edit else none %}
+            {% if is_edit and current_thumb %}
+                <div class="vb-caption" style="margin-bottom: 10px;">
+                    Thumbnail saat ini: <span class="vb-mono">{{ current_thumb }}</span>
+                </div>
+            {% endif %}
+
+            <div class="vb-actions-row" style="gap: 16px; margin-bottom: 16px;">
+                {% if is_edit %}
+                    <label class="vb-checkbox-row">
+                        <input type="radio" name="thumbnail_mode" value="keep" class="vb-radio" style="margin-right: 8px;" checked>
+                        <span>Pertahankan Saat Ini</span>
+                    </label>
+                {% endif %}
+                <label class="vb-checkbox-row">
+                    <input type="radio" name="thumbnail_mode" value="url" class="vb-radio" style="margin-right: 8px;" {{ 'checked' if not is_edit }}>
+                    <span>Paste URL Gambar</span>
+                </label>
+                <label class="vb-checkbox-row">
+                    <input type="radio" name="thumbnail_mode" value="upload" class="vb-radio" style="margin-right: 8px;">
+                    <span>Upload File Lokal</span>
+                </label>
+                <label class="vb-checkbox-row">
+                    <input type="radio" name="thumbnail_mode" value="none" class="vb-radio" style="margin-right: 8px;">
+                    <span>Tanpa Gambar</span>
+                </label>
+            </div>
+
+            <div id="thumb-url-panel" class="vb-field" style="margin-bottom: 8px;">
+                <label class="vb-label" for="thumbnail_url">Tempel Link Gambar (Google Images / CDN)</label>
+                <input
+                    id="thumbnail_url"
+                    name="thumbnail_url"
+                    type="url"
+                    class="vb-input vb-mono {{ 'is-invalid' if error('thumbnail_url') }}"
+                    value="{{ old('thumbnail_url', current_thumb if is_edit and current_thumb and ('http://' in current_thumb or 'https://' in current_thumb) else '') }}"
+                    placeholder="https://contoh.com/foto-berita.jpg"
+                >
+                {% if error("thumbnail_url") %}
+                    <div class="vb-error-text">{{ error("thumbnail_url") }}</div>
+                {% endif %}
+            </div>
+
+            <div id="thumb-upload-panel" class="vb-field" style="margin-bottom: 8px; display: none;">
+                <label class="vb-label" for="thumbnail_file">Pilih File Gambar (JPG, PNG, WebP, AVIF — Maks 5 MB)</label>
+                <input
+                    id="thumbnail_file"
+                    name="thumbnail_file"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/avif,.jpg,.jpeg,.png,.webp,.avif"
+                    class="vb-input"
+                    style="padding-top: 8px;"
+                >
+                {% if error("thumbnail_file") %}
+                    <div class="vb-error-text">{{ error("thumbnail_file") }}</div>
+                {% endif %}
+            </div>
+
+            <div id="thumb-gif-warning" class="vb-error-text" style="display: none;">
+                Format GIF tidak diperbolehkan! Silakan pilih gambar JPG, PNG, WebP, atau AVIF.
+            </div>
+
+            <div id="thumb-preview" style="display: none; margin-top: 12px; max-width: 320px; border: 2px solid var(--vb-primary);">
+                <img id="thumb-preview-img" src="" alt="Preview Thumbnail" style="width: 100%; height: 180px; object-fit: cover;">
+            </div>
+        </div>
+
+        <div class="vb-actions-row">
+            <button type="submit" class="vb-btn vb-btn--primary vb-btn--lg" data-busy-text="MENYIMPAN...">
+                {{ 'PERBARUI BERITA' if is_edit else 'TERBITKAN BERITA' }}
+            </button>
+            <a href="/admin/articles" class="vb-btn vb-btn--secondary vb-btn--lg">BATAL</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

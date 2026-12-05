@@ -1,0 +1,125 @@
+{% extends "layouts.admin" %}
+
+{% block title %}Sumber RSS — FreeBerita Admin{% endblock %}
+
+{% block content %}
+<div class="vb-admin-topbar">
+    <div>
+        <div class="vb-overline" style="color: var(--vb-secondary);">Agregasi Otomatis</div>
+        <h1 class="vb-headline">Sumber RSS &amp; Mapping</h1>
+    </div>
+    <form method="POST" action="/admin/sources/sync" data-loading-target="#sources-table-panel" style="margin: 0;">
+        {{ csrf_field() }}
+        <button type="submit" class="vb-btn vb-btn--primary" data-busy-text="MENYINKRONKAN...">
+            SYNC SEKARANG
+        </button>
+    </form>
+</div>
+
+<section class="vb-card vb-card--elevated" style="border-color: var(--vb-primary); border-top-color: var(--vb-secondary); margin-bottom: 28px;">
+    <h2 class="vb-subhead" style="margin-bottom: 16px;">Tambah Sumber RSS Baru</h2>
+    <form method="POST" action="/admin/sources" class="vb-grid-3" style="align-items: end; gap: 16px;">
+        {{ csrf_field() }}
+        <div class="vb-field" style="margin-bottom: 0;">
+            <label class="vb-label" for="name">Nama Sumber Media</label>
+            <input id="name" name="name" type="text" class="vb-input" value="{{ old('name') }}" placeholder="Misal: Antara News Politik" required>
+        </div>
+        <div class="vb-field" style="margin-bottom: 0;">
+            <label class="vb-label" for="rss_url">URL Feed RSS / Atom</label>
+            <input id="rss_url" name="rss_url" type="url" class="vb-input vb-mono" value="{{ old('rss_url') }}" placeholder="https://www.antaranews.com/rss/politik.xml" required>
+        </div>
+        <div class="vb-field" style="margin-bottom: 0;">
+            <label class="vb-label" for="category_id">Mapping Kategori</label>
+            <select id="category_id" name="category_id" class="vb-select" required>
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}">{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div style="grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center;">
+            <label class="vb-checkbox-row">
+                <input type="checkbox" name="is_active" value="1" class="vb-checkbox" checked style="margin-right: 10px;">
+                <span>Langsung aktifkan penarikan otomatis</span>
+            </label>
+            <button type="submit" class="vb-btn vb-btn--primary">TAMBAH SUMBER RSS</button>
+        </div>
+    </form>
+</section>
+
+<div id="sources-table-panel">
+    <div class="vb-skeleton-overlay" style="margin-bottom: 24px;">
+        <div class="vb-skeleton vb-skeleton-line vb-skeleton-line--title"></div>
+        <div class="vb-skeleton vb-skeleton-line"></div>
+        <div class="vb-skeleton vb-skeleton-line"></div>
+        <div class="vb-skeleton vb-skeleton-line vb-skeleton-line--short"></div>
+    </div>
+
+    <div class="vb-loaded-content vb-table-wrap">
+        <table class="vb-table">
+            <thead>
+                <tr>
+                    <th>Sumber &amp; URL</th>
+                    <th>Kesehatan Feed</th>
+                    <th>Sinkronisasi Terakhir</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for src in sources %}
+                    <tr>
+                        <td>
+                            <form method="POST" action="/admin/sources/{{ src.id }}" style="display: flex; flex-direction: column; gap: 6px; margin: 0;">
+                                {{ csrf_field() }}
+                                <input type="hidden" name="_method" value="PUT">
+                                <div class="vb-actions-row" style="gap: 6px;">
+                                    <input name="name" type="text" class="vb-input" value="{{ src.name }}" style="height: 36px; width: 200px; font-weight: 700;" required>
+                                    <select name="category_id" class="vb-select" style="height: 36px; width: 170px;" required>
+                                        {% for cat in categories %}
+                                            <option value="{{ cat.id }}" {{ 'selected' if cat.id == src.category_id }}>{{ cat.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <input type="hidden" name="is_active" value="{{ '1' if src.is_active else '0' }}">
+                                    <button type="submit" class="vb-btn vb-btn--secondary vb-btn--sm">Simpan</button>
+                                </div>
+                                <input name="rss_url" type="url" class="vb-input vb-mono" value="{{ src.rss_url }}" style="height: 34px; font-size: 12px;" required>
+                                <label class="vb-checkbox-row vb-caption">
+                                    <input type="checkbox" name="move_existing_articles" value="1" class="vb-checkbox" style="margin-right: 8px;">
+                                    <span>Pindahkan juga artikel lama jika kategori diubah</span>
+                                </label>
+                            </form>
+                        </td>
+                        <td>
+                            {% if src.last_status == 'SUCCESS' %}
+                                <span class="vb-status vb-status--success">SUCCESS</span>
+                            {% elif src.last_status == 'ERROR' %}
+                                <span class="vb-status vb-status--error">ERROR</span>
+                            {% else %}
+                                <span class="vb-status vb-status--warning">PENDING</span>
+                            {% endif %}
+                            {% if src.last_error %}
+                                <div class="vb-error-text" style="max-width: 260px;">{{ src.last_error }}</div>
+                            {% endif %}
+                        </td>
+                        <td class="vb-mono vb-caption">{{ src.last_synced_at }}</td>
+                        <td>
+                            <div class="vb-actions-row">
+                                <form method="POST" action="/admin/sources/{{ src.id }}/toggle" style="margin: 0;">
+                                    {{ csrf_field() }}
+                                    <button type="submit" class="vb-btn vb-btn--sm {{ 'vb-btn--primary' if src.is_active else 'vb-btn--secondary' }}">
+                                        {{ 'Aktif' if src.is_active else 'Nonaktif' }}
+                                    </button>
+                                </form>
+                                <form method="POST" action="/admin/sources/{{ src.id }}" style="margin: 0;" onsubmit="return confirm('Hapus sumber RSS {{ src.name }}?');">
+                                    {{ csrf_field() }}
+                                    <input type="hidden" name="_method" value="DELETE">
+                                    <button type="submit" class="vb-btn vb-btn--destructive vb-btn--sm">Hapus</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends "layouts.admin" %}
+
+{% block title %}Profil &amp; Password — FreeBerita Admin{% endblock %}
+
+{% block content %}
+<div class="vb-admin-topbar">
+    <div>
+        <div class="vb-overline" style="color: var(--vb-secondary);">Akun Saya</div>
+        <h1 class="vb-headline">Profil &amp; Ubah Password</h1>
+    </div>
+</div>
+
+<div class="vb-grid-2">
+    <section class="vb-card" style="border-color: var(--vb-primary);">
+        <h2 class="vb-subhead" style="margin-bottom: 16px;">Informasi Profil</h2>
+        <form method="POST" action="/admin/profile">
+            {{ csrf_field() }}
+            <input type="hidden" name="_method" value="PUT">
+
+            <div class="vb-field">
+                <label class="vb-label">Username</label>
+                <input type="text" class="vb-input" value="{{ admin.username }}" disabled style="background: var(--vb-surface); opacity: 0.7;">
+                <div class="vb-helper">Username bersifat unik dan tidak dapat diubah.</div>
+            </div>
+
+            <div class="vb-field">
+                <label class="vb-label" for="display_name">Nama Tampilan (Penulis Default)</label>
+                <input
+                    id="display_name"
+                    name="display_name"
+                    type="text"
+                    class="vb-input {{ 'is-invalid' if error('display_name') }}"
+                    value="{{ old('display_name', admin.display_name|default('')) }}"
+                    placeholder="Contoh: Rasya"
+                >
+                {% if error("display_name") %}
+                    <div class="vb-error-text">{{ error("display_name") }}</div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="vb-btn vb-btn--primary">SIMPAN PROFIL</button>
+        </form>
+    </section>
+
+    <section class="vb-card vb-card--elevated" style="border-color: var(--vb-primary); border-top-color: var(--vb-secondary);">
+        <h2 class="vb-subhead" style="margin-bottom: 16px;">Ubah Password</h2>
+        <form method="POST" action="/admin/profile/password">
+            {{ csrf_field() }}
+            <input type="hidden" name="_method" value="PUT">
+
+            <div class="vb-field">
+                <label class="vb-label" for="current_password">Password Lama</label>
+                <input
+                    id="current_password"
+                    name="current_password"
+                    type="password"
+                    class="vb-input {{ 'is-invalid' if error('current_password') }}"
+                    required
+                >
+                {% if error("current_password") %}
+                    <div class="vb-error-text">{{ error("current_password") }}</div>
+                {% endif %}
+            </div>
+
+            <div class="vb-field">
+                <label class="vb-label" for="password">Password Baru</label>
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    class="vb-input {{ 'is-invalid' if error('password') }}"
+                    minlength="5"
+                    required
+                >
+                <div class="vb-helper">Minimal 5 karakter.</div>
+                {% if error("password") %}
+                    <div class="vb-error-text">{{ error("password") }}</div>
+                {% endif %}
+            </div>
+
+            <div class="vb-field">
+                <label class="vb-label" for="password_confirmation">Konfirmasi Password Baru</label>
+                <input
+                    id="password_confirmation"
+                    name="password_confirmation"
+                    type="password"
+                    class="vb-input"
+                    minlength="5"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="vb-btn vb-btn--primary">PERBARUI PASSWORD</button>
+        </form>
+    </section>
+</div>
+{% endblock %}
