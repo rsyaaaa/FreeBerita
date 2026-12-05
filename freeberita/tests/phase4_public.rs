@@ -91,11 +91,15 @@ async fn phase4_homepage_excludes_hero_and_switches_terkini_terpopuler(app: Appl
         .await
         .assert_ok()
         .assert_see("FREEBERITA")
+        .assert_see("favicon.svg")
         .assert_see("Utama")
         .assert_see("HERO_UNIK_PINNED")
         .assert_see("BERITA_TERBARU_SIDEBAR")
         .assert_dont_see("BERITA_HIDDEN_RAHASIA")
         .text();
+
+    app.get("/favicon.svg").await.assert_ok();
+    app.get("/favicon.ico").await.assert_ok();
 
     // Ensure TERKINI & TERPOPULER only appear once (inside the sidebar, not duplicated in navbar)...
     assert_eq!(html.matches("TERKINI").count(), 1);

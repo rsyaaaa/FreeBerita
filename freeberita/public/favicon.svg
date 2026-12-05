@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Outer black newspaper silhouette (aligned to 4-unit grid for razor-sharp 16px rendering) -->
+  <path
+    d="M4 8 H48 V16 H56 C58.2 16 60 17.8 60 20 V50 C60 53.3 57.3 56 54 56 H10 C6.7 56 4 53.3 4 50 Z"
+    fill="#0A0A0A"
+  />
+
+  <!-- Main front newspaper sheet (pure milky white #FAFAFA, zero yellow) -->
+  <path
+    d="M8 12 H44 V52 H10 C8.9 52 8 51.1 8 50 Z"
+    fill="#FAFAFA"
+  />
+
+  <!-- Folded right newspaper flap (cool neutral gray #E5E5E5) -->
+  <path
+    d="M48 20 H54 C55.1 20 56 20.9 56 22 V50 C56 51.1 55.1 52 54 52 H48 Z"
+    fill="#E5E5E5"
+  />
+
+  <!-- Retro red masthead banner -->
+  <rect x="12" y="16" width="28" height="8" fill="#EF4444"/>
+
+  <!-- Bold black headline bar -->
+  <rect x="12" y="28" width="28" height="4" fill="#0A0A0A"/>
+
+  <!-- Left retro photo with white mountain & red sun motif -->
+  <rect x="12" y="36" width="14" height="12" fill="#0A0A0A"/>
+  <polygon points="13,47 17,40 20,44 22,42 25,47" fill="#FAFAFA"/>
+  <circle cx="22.5" cy="39" r="1.5" fill="#EF4444"/>
+
+  <!-- Right crisp news lines -->
+  <rect x="28" y="36" width="12" height="4" fill="#0A0A0A"/>
+  <rect x="28" y="44" width="12" height="4" fill="#525252"/>
+</svg>
