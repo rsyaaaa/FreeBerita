@@ -2,13 +2,13 @@ use laravel::db::AnyTransaction;
 
 pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
     tx.schema()
-        .create("users", |table| {
+        .create("admins", |table| {
             table.id();
-            table.string("name");
-            table.string("email").unique();
-            table.timestamp("email_verified_at").nullable();
-            table.string("password");
+            table.string("username").unique();
+            table.string("display_name").nullable();
+            table.string("password_hash");
             table.remember_token();
+            table.timestamp("last_login_at").nullable();
             table.timestamps();
         })
         .await?;
