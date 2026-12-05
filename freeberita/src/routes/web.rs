@@ -2,11 +2,15 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
-use crate::http::handlers::{admin, welcome};
+use crate::http::handlers::{admin, public};
 use crate::http::middleware::share_admin;
 
 pub fn routes(route: &mut Router) {
-    route.get("/", welcome::show);
+    route.get("/", public::home::index);
+    route.get("/kategori/{slug}", public::categories::show);
+    route.get("/preview/{article}", public::previews::show);
+    route.get("/search", public::search::index);
+    route.get("/bookmark", public::bookmarks::index);
 
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/admin/login", admin::auth::create);

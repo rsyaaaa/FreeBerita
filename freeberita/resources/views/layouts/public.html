@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}FreeBerita — Berita Gratis Untuk Semua, Cepat Dan Update.{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=Work+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/voicebox.css">
+</head>
+<body>
+<div class="vb-topbar">
+    <div class="vb-container vb-topbar__inner">
+        <span>Berita Gratis Untuk Semua, Cepat Dan Update.</span>
+        <a href="/admin" class="vb-topbar__admin-link">Dashboard Admin &rarr;</a>
+    </div>
+</div>
+
+<header class="vb-masthead">
+    <div class="vb-container vb-masthead__inner">
+        <a href="/" class="vb-logo">FREEBERITA<span class="vb-logo-dot">.</span></a>
+
+        <div class="vb-masthead__tools">
+            <form method="GET" action="/search" class="vb-search-form" role="search">
+                <input
+                    name="q"
+                    type="search"
+                    class="vb-input"
+                    value="{{ q|default('') }}"
+                    placeholder="Cari berita terbaru..."
+                    aria-label="Cari berita"
+                >
+                <button type="submit" class="vb-btn vb-btn--primary vb-btn--sm">CARI</button>
+            </form>
+
+            <a href="/bookmark" class="vb-btn vb-btn--secondary vb-btn--sm">
+                <span>BOOKMARK</span>
+                <span class="vb-bookmark-badge" data-bookmark-count>0</span>
+            </a>
+        </div>
+    </div>
+</header>
+
+<nav class="vb-catnav" aria-label="Navigasi Kategori">
+    <div class="vb-container">
+        <ul class="vb-catnav__list">
+            {% set is_home_page = active_tab is defined %}
+            <li>
+                <a
+                    href="/?tab=terkini"
+                    class="vb-catnav__item {{ 'is-active' if active_nav == 'terkini' }}"
+                    {% if is_home_page %}data-home-tab="terkini"{% endif %}
+                >
+                    TERKINI
+                </a>
+            </li>
+            <li>
+                <a
+                    href="/?tab=terpopuler"
+                    class="vb-catnav__item {{ 'is-active' if active_nav == 'terpopuler' }}"
+                    {% if is_home_page %}data-home-tab="terpopuler"{% endif %}
+                >
+                    TERPOPULER
+                </a>
+            </li>
+            <li class="vb-catnav__divider" aria-hidden="true"></li>
+            {% for cat in nav_categories %}
+                <li>
+                    <a
+                        href="/kategori/{{ cat.slug }}"
+                        class="vb-catnav__item {{ 'is-active' if active_nav == cat.slug }}"
+                    >
+                        {{ cat.name }}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+</nav>
+
+<main class="vb-page-main">
+    <div class="vb-container">
+        {% block content %}{% endblock %}
+    </div>
+</main>
+
+<footer class="vb-footer">
+    <div class="vb-container vb-footer__inner">
+        <div>
+            <div style="font-family: var(--vb-font-display); font-size: 24px; letter-spacing: -0.03em;">
+                FREEBERITA<span class="vb-logo-dot">.</span>
+            </div>
+            <div class="vb-caption" style="color: #A3A3A3; margin-top: 4px;">
+                Berita Gratis Untuk Semua, Cepat Dan Update.
+            </div>
+        </div>
+        <div class="vb-actions-row">
+            <a href="/bookmark" class="vb-btn vb-btn--secondary vb-btn--sm" style="border-color: #FAFAFA; color: #FAFAFA;">Bookmark Lokal</a>
+            <a href="/admin" class="vb-btn vb-btn--secondary vb-btn--sm" style="border-color: #FAFAFA; color: #FAFAFA;">Portal Redaksi</a>
+        </div>
+    </div>
+</footer>
+
+<script src="/js/public.js" defer></script>
+</body>
+</html>

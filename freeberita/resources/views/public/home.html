@@ -1,0 +1,151 @@
+{% extends "layouts.public" %}
+
+{% block content %}
+<section class="vb-hero-split">
+    <div>
+        {% if hero is defined and hero is not none %}
+            <article class="vb-hero-card">
+                <a href="/preview/{{ hero.id }}" target="_blank" rel="noopener" class="vb-hero-card__media">
+                    {% if hero.thumbnail %}
+                        <img src="{{ hero.thumbnail }}" alt="{{ hero.title }}" data-fallback-source="{{ hero.source_name }}">
+                    {% else %}
+                        <div class="vb-placeholder">
+                            <span class="vb-overline" style="color: var(--vb-secondary);">{{ hero.source_name }}</span>
+                            <span class="vb-placeholder__mark">FREEBERITA<span class="vb-logo-dot">.</span></span>
+                        </div>
+                    {% endif %}
+                </a>
+                <div class="vb-hero-card__body">
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <span class="vb-overline" style="color: var(--vb-secondary);">{{ hero.category_name }}</span>
+                        <span class="vb-caption">&bull; {{ hero.source_name }} &bull; {{ hero.relative_time }}</span>
+                    </div>
+                    <a href="/preview/{{ hero.id }}" target="_blank" rel="noopener">
+                        <h1 class="vb-display">{{ hero.title }}</h1>
+                    </a>
+                    <p class="vb-body-large" style="margin: 0; color: var(--vb-text-secondary);">{{ hero.summary }}</p>
+                    <div style="margin-top: 6px;">
+                        <a href="/preview/{{ hero.id }}" target="_blank" rel="noopener" class="vb-btn vb-btn--primary">
+                            BACA SELENGKAPNYA &rarr;
+                        </a>
+                    </div>
+                </div>
+            </article>
+        {% else %}
+            <div class="vb-card" style="border-color: var(--vb-primary); padding: 48px 28px;">
+                <div class="vb-overline" style="color: var(--vb-secondary);">Menunggu Sinkronisasi</div>
+                <h1 class="vb-headline" style="margin: 12px 0;">Belum Ada Berita Tayang</h1>
+                <p class="vb-body-small" style="color: var(--vb-text-secondary); margin-bottom: 20px;">
+                    Masuk ke Dashboard Admin dan klik SYNC SEKARANG atau jalankan <code>laravel rss:sync</code> untuk menarik berita dari sumber RSS.
+                </p>
+                <a href="/admin" class="vb-btn vb-btn--primary">BUKA DASHBOARD ADMIN</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <aside class="vb-sidebar-box">
+        <div class="vb-sidebar-head">
+            <span class="vb-overline" style="color: var(--vb-primary);">Sorotan Lintas Kanal</span>
+            <div class="vb-sidebar-tabs">
+                <button
+                    type="button"
+                    class="vb-chip {{ 'is-active' if active_tab == 'terkini' }}"
+                    data-home-tab="terkini"
+                >
+                    TERKINI
+                </button>
+                <button
+                    type="button"
+                    class="vb-chip {{ 'is-active' if active_tab == 'terpopuler' }}"
+                    data-home-tab="terpopuler"
+                >
+                    TERPOPULER
+                </button>
+            </div>
+        </div>
+
+        <div id="home-sidebar-skeleton" style="display: none; padding: 18px;">
+            {% for _ in range(5) %}
+                <div style="display: grid; grid-template-columns: 92px 1fr; gap: 14px; margin-bottom: 16px;">
+                    <div class="vb-skeleton" style="width: 92px; height: 70px;"></div>
+                    <div>
+                        <div class="vb-skeleton vb-skeleton-line vb-skeleton-line--short"></div>
+                        <div class="vb-skeleton vb-skeleton-line"></div>
+                        <div class="vb-skeleton vb-skeleton-line vb-skeleton-line--short"></div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div
+            id="home-sidebar-list"
+            class="vb-sidebar-list"
+            data-exclude-id="{{ hero.id if hero is defined and hero is not none else '' }}"
+        >
+            {% for item in sidebar %}
+                <a href="/preview/{{ item.id }}" target="_blank" rel="noopener" class="vb-sidebar-item">
+                    <div class="vb-sidebar-item__thumb">
+                        {% if item.thumbnail %}
+                            <img src="{{ item.thumbnail }}" alt="{{ item.title }}" loading="lazy" data-fallback-source="{{ item.source_name }}" data-fallback-compact="1">
+                        {% else %}
+                            <div class="vb-placeholder vb-placeholder--compact">
+                                <span class="vb-overline" style="color: var(--vb-secondary); font-size: 9px;">{{ item.source_name }}</span>
+                                <span class="vb-placeholder__mark">FREEBERITA<span class="vb-logo-dot">.</span></span>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <div class="vb-overline" style="color: var(--vb-secondary);">{{ item.category_name }}</div>
+                        <div class="vb-sidebar-item__title">{{ item.title }}</div>
+                        <div class="vb-caption">{{ item.relative_time }} &bull; {{ item.source_name }}</div>
+                    </div>
+                </a>
+            {% else %}
+                <div class="vb-caption" style="padding: 24px; text-align: center;">
+                    Belum ada berita di sidebar.
+                </div>
+            {% endfor %}
+        </div>
+    </aside>
+</section>
+
+{% for block in category_blocks %}
+    <section class="vb-cat-section">
+        <div class="vb-section-header">
+            <div>
+                <div class="vb-overline" style="color: var(--vb-secondary);">Rubrik</div>
+                <h2 class="vb-subhead">{{ block.category.name }}</h2>
+            </div>
+            <a href="/kategori/{{ block.category.slug }}" class="vb-btn vb-btn--ghost vb-btn--sm">
+                Semua {{ block.category.name }} &rarr;
+            </a>
+        </div>
+
+        <div class="vb-cards-grid-4">
+            {% for item in block.articles %}
+                <a href="/preview/{{ item.id }}" target="_blank" rel="noopener" class="vb-news-card">
+                    <div class="vb-news-card__media">
+                        {% if item.thumbnail %}
+                            <img src="{{ item.thumbnail }}" alt="{{ item.title }}" loading="lazy" data-fallback-source="{{ item.source_name }}">
+                        {% else %}
+                            <div class="vb-placeholder">
+                                <span class="vb-overline" style="color: var(--vb-secondary);">{{ item.source_name }}</span>
+                                <span class="vb-placeholder__mark">FREEBERITA<span class="vb-logo-dot">.</span></span>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="vb-news-card__body">
+                        <div class="vb-overline" style="color: var(--vb-secondary);">{{ item.category_name }}</div>
+                        <h3 class="vb-news-card__title">{{ item.title }}</h3>
+                        <p class="vb-news-card__summary">{{ item.summary }}</p>
+                        <div class="vb-news-card__meta">
+                            <span>{{ item.source_name }}</span>
+                            <span class="vb-mono">{{ item.relative_time }}</span>
+                        </div>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    </section>
+{% endfor %}
+{% endblock %}

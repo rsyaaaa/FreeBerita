@@ -1,0 +1,31 @@
+{% extends "layouts.public" %}
+
+{% block title %}Bookmark Lokal — FreeBerita{% endblock %}
+
+{% block content %}
+<div class="vb-section-header" style="margin-bottom: 24px;">
+    <div>
+        <div class="vb-overline" style="color: var(--vb-secondary);">Disimpan Di Browser (Tanpa Akun)</div>
+        <h1 class="vb-headline">Bookmark Saya</h1>
+    </div>
+    <div class="vb-actions-row">
+        <button id="clear-bookmarks-btn" type="button" class="vb-btn vb-btn--destructive vb-btn--sm" style="display: none;">
+            HAPUS SEMUA
+        </button>
+        <a href="/" class="vb-btn vb-btn--secondary vb-btn--sm">&larr; Beranda</a>
+    </div>
+</div>
+
+<div id="bookmark-skeleton" class="vb-cards-grid-3" style="display: none;">
+    {% for _ in range(3) %}
+        <div class="vb-card" style="padding: 18px;">
+            <div class="vb-skeleton" style="height: 160px; margin-bottom: 14px;"></div>
+            <div class="vb-skeleton vb-skeleton-line vb-skeleton-line--short"></div>
+            <div class="vb-skeleton vb-skeleton-line vb-skeleton-line--title"></div>
+            <div class="vb-skeleton vb-skeleton-line"></div>
+        </div>
+    {% endfor %}
+</div>
+
+<div id="bookmark-list-container"></div>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "layouts.public" %}
+
+{% block title %}{{ article.title }} — FreeBerita{% endblock %}
+
+{% block content %}
+<article class="vb-article-wrap">
+    <div style="margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+        <a href="/kategori/{{ article.category_slug }}" class="vb-overline" style="color: var(--vb-secondary);">
+            {{ article.category_name }}
+        </a>
+        <span class="vb-caption">&bull; {{ article.source_name }}</span>
+        {% if article.is_manual and article.author_name %}
+            <span class="vb-caption">&bull; Penulis: <strong>{{ article.author_name }}</strong></span>
+        {% endif %}
+        <span class="vb-mono vb-caption">&bull; {{ article.published_label }}</span>
+    </div>
+
+    <h1 class="vb-headline">{{ article.title }}</h1>
+
+    <div class="vb-article-hero-img">
+        {% if article.thumbnail %}
+            <img src="{{ article.thumbnail }}" alt="{{ article.title }}" data-fallback-source="{{ article.source_name }}">
+        {% else %}
+            <div class="vb-placeholder" style="min-height: 260px;">
+                <span class="vb-overline" style="color: var(--vb-secondary);">{{ article.source_name }}</span>
+                <span class="vb-placeholder__mark" style="font-size: 32px;">FREEBERITA<span class="vb-logo-dot">.</span></span>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if article.is_manual %}
+        <blockquote class="vb-pullquote">
+            {{ article.summary }}
+        </blockquote>
+        <div class="vb-article-prose">
+            {{ content_html|safe }}
+        </div>
+    {% else %}
+        <blockquote class="vb-pullquote">
+            {{ article.summary }}
+        </blockquote>
+        {% if article.link %}
+            <div style="margin: 28px 0;">
+                <a
+                    href="{{ article.link }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="vb-btn vb-btn--primary vb-btn--lg"
+                >
+                    BACA SELENGKAPNYA DI {{ article.source_name|upper }} &rarr;
+                </a>
+            </div>
+        {% endif %}
+    {% endif %}
+
+    <div class="vb-actions-row" style="margin: 32px 0; padding: 20px 0; border-top: 2px solid var(--vb-primary); border-bottom: 2px solid var(--vb-primary);">
+        <button id="preview-bookmark-btn" type="button" class="vb-btn vb-btn--secondary">
+            SIMPAN KE BOOKMARK
+        </button>
+        <button id="preview-copy-btn" type="button" class="vb-btn vb-btn--ghost">
+            SALIN TAUTAN
+        </button>
+        <span class="vb-mono vb-caption" style="margin-left: auto;">
+            {{ article.click_count }} pembaca
+        </span>
+    </div>
+</article>
+
+<script id="preview-article-data" type="application/json">{{ article|js }}</script>
+
+{% if related|length > 0 %}
+    <section style="margin-top: 48px;">
+        <div class="vb-section-header">
+            <div>
+                <div class="vb-overline" style="color: var(--vb-secondary);">Baca Juga</div>
+                <h2 class="vb-subhead">Berita Terkait di {{ article.category_name }}</h2>
+            </div>
+        </div>
+
+        <div class="vb-cards-grid-3">
+            {% for item in related %}
+                <a href="/preview/{{ item.id }}" target="_blank" rel="noopener" class="vb-news-card">
+                    <div class="vb-news-card__media">
+                        {% if item.thumbnail %}
+                            <img src="{{ item.thumbnail }}" alt="{{ item.title }}" loading="lazy" data-fallback-source="{{ item.source_name }}">
+                        {% else %}
+                            <div class="vb-placeholder">
+                                <span class="vb-overline" style="color: var(--vb-secondary);">{{ item.source_name }}</span>
+                                <span class="vb-placeholder__mark">FREEBERITA<span class="vb-logo-dot">.</span></span>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="vb-news-card__body">
+                        <div class="vb-overline" style="color: var(--vb-secondary);">{{ item.category_name }}</div>
+                        <h3 class="vb-news-card__title">{{ item.title }}</h3>
+                        <p class="vb-news-card__summary">{{ item.summary }}</p>
+                        <div class="vb-news-card__meta">
+                            <span>{{ item.source_name }}</span>
+                            <span class="vb-mono">{{ item.relative_time }}</span>
+                        </div>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    </section>
+{% endif %}
+{% endblock %}

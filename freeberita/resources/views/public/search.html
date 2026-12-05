@@ -1,0 +1,74 @@
+{% extends "layouts.public" %}
+
+{% block title %}Pencarian{% if q %}: {{ q }}{% endif %} — FreeBerita{% endblock %}
+
+{% block content %}
+<div class="vb-section-header" style="margin-bottom: 24px;">
+    <div>
+        <div class="vb-overline" style="color: var(--vb-secondary);">Pencarian Arsip</div>
+        <h1 class="vb-headline">
+            {% if q %}Hasil untuk "{{ q }}" ({{ total }}){% else %}Cari Berita{% endif %}
+        </h1>
+    </div>
+    <a href="/" class="vb-btn vb-btn--secondary vb-btn--sm">&larr; Beranda</a>
+</div>
+
+<div id="public-feed-grid" class="vb-cards-grid-3">
+    {% for item in articles %}
+        <a href="/preview/{{ item.id }}" target="_blank" rel="noopener" class="vb-news-card">
+            <div class="vb-news-card__media">
+                {% if item.thumbnail %}
+                    <img src="{{ item.thumbnail }}" alt="{{ item.title }}" loading="lazy" data-fallback-source="{{ item.source_name }}">
+                {% else %}
+                    <div class="vb-placeholder">
+                        <span class="vb-overline" style="color: var(--vb-secondary);">{{ item.source_name }}</span>
+                        <span class="vb-placeholder__mark">FREEBERITA<span class="vb-logo-dot">.</span></span>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="vb-news-card__body">
+                <div class="vb-overline" style="color: var(--vb-secondary);">{{ item.category_name }}</div>
+                <h2 class="vb-news-card__title">{{ item.title }}</h2>
+                <p class="vb-news-card__summary">{{ item.summary }}</p>
+                <div class="vb-news-card__meta">
+                    <span>{{ item.source_name }}</span>
+                    <span class="vb-mono">{{ item.relative_time }}</span>
+                </div>
+            </div>
+        </a>
+    {% else %}
+        <div class="vb-card" style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+            {% if q %}
+                <p class="vb-body-small">Tidak ditemukan berita yang cocok dengan kata kunci <strong>"{{ q }}"</strong>.</p>
+            {% else %}
+                <p class="vb-body-small">Ketik kata kunci pada kotak pencarian di atas untuk menemukan berita.</p>
+            {% endif %}
+        </div>
+    {% endfor %}
+</div>
+
+<div id="feed-load-skeleton" class="vb-cards-grid-3" style="display: none; margin-top: 24px;">
+    {% for _ in range(3) %}
+        <div class="vb-card" style="padding: 18px;">
+            <div class="vb-skeleton" style="height: 160px; margin-bottom: 14px;"></div>
+            <div class="vb-skeleton vb-skeleton-line vb-skeleton-line--short"></div>
+            <div class="vb-skeleton vb-skeleton-line vb-skeleton-line--title"></div>
+            <div class="vb-skeleton vb-skeleton-line"></div>
+        </div>
+    {% endfor %}
+</div>
+
+{% if has_more %}
+    <div style="margin-top: 32px; text-align: center;">
+        <button
+            id="load-more-btn"
+            type="button"
+            class="vb-btn vb-btn--primary vb-btn--lg"
+            data-query="{{ q }}"
+            data-offset="{{ next_offset }}"
+        >
+            MUAT LEBIH BANYAK
+        </button>
+    </div>
+{% endif %}
+{% endblock %}
