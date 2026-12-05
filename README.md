@@ -8,7 +8,7 @@
 ![Halaman Utama FreeBerita](./docs/screenshots/home.png)
 
 ### 2. Halaman Utama Dashboard Admin (`/admin`)
-![Dashboard Admin FreeBerita](./docs/screenshots/admin-dashboard.png)
+![Dashboard Admin FreeBerita](./docs/screenshots/home-dashboard.png)
 
 ---
 
