@@ -1,6 +1,5 @@
 # FREEBERITA.
 
-**Berita Gratis Untuk Semua, Cepat Dan Update.**
 
 ## Tampilan Aplikasi
 
