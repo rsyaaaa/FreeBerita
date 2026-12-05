@@ -611,42 +611,75 @@ img {
 .vb-admin-shell {
     min-height: 100vh;
     display: grid;
-    grid-template-columns: 260px 1fr;
+    grid-template-columns: 248px minmax(0, 1fr);
 }
 
 .vb-admin-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    align-self: start;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     background-color: var(--vb-primary);
     color: var(--vb-tertiary);
     border-right: 2px solid var(--vb-primary);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 24px 0;
+}
+
+.vb-admin-sidebar::-webkit-scrollbar {
+    display: none;
 }
 
 .vb-admin-brand {
-    padding: 0 24px 20px;
+    padding: 18px 22px 16px;
     border-bottom: 2px solid #262626;
 }
 
 .vb-admin-brand .vb-logo {
     color: var(--vb-tertiary);
-    font-size: 24px;
+    font-size: 22px;
+}
+
+.vb-admin-brand__sub {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: #737373;
+    margin-top: 6px;
 }
 
 .vb-admin-nav {
     display: flex;
     flex-direction: column;
-    padding: 16px 0;
-    gap: 4px;
+    padding: 10px 0 12px;
+    gap: 1px;
+}
+
+.vb-admin-nav__group {
+    padding: 12px 22px 4px;
+    font-family: var(--vb-font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #737373;
+}
+
+.vb-admin-nav__group:first-child {
+    padding-top: 4px;
 }
 
 .vb-admin-nav__link {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 10px 24px;
-    font-size: 13px;
+    gap: 10px;
+    padding: 9px 22px;
+    font-size: 12px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -659,10 +692,22 @@ img {
         padding-left 0.2s var(--vb-ease);
 }
 
+.vb-admin-nav__num {
+    font-family: var(--vb-font-mono);
+    font-size: 11px;
+    color: #525252;
+    min-width: 18px;
+    transition: color 0.2s var(--vb-ease);
+}
+
 .vb-admin-nav__link:hover {
     background-color: #171717;
     color: var(--vb-tertiary);
-    padding-left: 28px;
+    padding-left: 26px;
+}
+
+.vb-admin-nav__link:hover .vb-admin-nav__num {
+    color: #A3A3A3;
 }
 
 .vb-admin-nav__link.is-active {
@@ -671,8 +716,131 @@ img {
     border-left-color: var(--vb-secondary);
 }
 
+.vb-admin-nav__link.is-active .vb-admin-nav__num {
+    color: var(--vb-secondary);
+}
+
+.vb-admin-sidebar__footer {
+    padding: 16px 22px 18px;
+    border-top: 2px solid #262626;
+}
+
+.vb-admin-logout-btn {
+    width: 100%;
+    justify-content: center;
+}
+
+.vb-admin-header__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--vb-font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--vb-muted);
+}
+
+.vb-admin-status-dot {
+    width: 7px;
+    height: 7px;
+    background-color: var(--vb-secondary);
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.vb-admin-workspace {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.vb-admin-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    min-height: 58px;
+    padding: 10px 32px;
+    background-color: var(--vb-bg);
+    border-bottom: 2px solid var(--vb-primary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.vb-admin-header__left,
+.vb-admin-header__right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.vb-admin-portal-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border: 2px solid var(--vb-primary);
+    background-color: transparent;
+    color: var(--vb-primary);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    transition: background-color 0.2s var(--vb-ease), color 0.2s var(--vb-ease);
+}
+
+.vb-admin-portal-btn:hover {
+    background-color: var(--vb-primary);
+    color: var(--vb-tertiary);
+}
+
+.vb-admin-user {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    color: var(--vb-primary);
+    transition: background-color 0.2s var(--vb-ease);
+}
+
+.vb-admin-user:hover {
+    background-color: var(--vb-neutral);
+}
+
+.vb-admin-user__dot {
+    width: 8px;
+    height: 8px;
+    background-color: var(--vb-secondary);
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.vb-admin-user__name {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+
+.vb-admin-user__handle {
+    font-family: var(--vb-font-mono);
+    font-size: 12px;
+    color: var(--vb-muted);
+}
+
+.vb-admin-header__sep {
+    width: 2px;
+    height: 22px;
+    background-color: var(--vb-border);
+    display: inline-block;
+}
+
 .vb-admin-main {
-    padding: 32px;
+    padding: 28px 32px 44px;
+    flex: 1;
+    min-width: 0;
     max-width: 100%;
     overflow-x: hidden;
 }
@@ -829,8 +997,26 @@ img {
         grid-template-columns: 1fr;
     }
     .vb-admin-sidebar {
+        position: static;
+        height: auto;
+        overflow-y: visible;
         border-right: none;
         border-bottom: 2px solid var(--vb-primary);
+    }
+    .vb-admin-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 8px 0 12px;
+        gap: 0;
+    }
+    .vb-admin-nav__group {
+        grid-column: 1 / -1;
+    }
+    .vb-admin-header {
+        padding: 10px 20px;
+    }
+    .vb-admin-main {
+        padding: 20px;
     }
     .vb-metrics-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -842,6 +1028,23 @@ img {
 }
 
 @media (max-width: 640px) {
+    .vb-admin-nav {
+        grid-template-columns: 1fr;
+    }
+    .vb-admin-header {
+        padding: 10px 16px;
+        flex-wrap: wrap;
+    }
+    .vb-admin-header__left {
+        display: none;
+    }
+    .vb-admin-header__right {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .vb-admin-user__handle {
+        display: none;
+    }
     .vb-metrics-grid {
         grid-template-columns: 1fr;
     }

@@ -15,87 +15,114 @@
 <body>
 <div class="vb-admin-shell">
     <aside class="vb-admin-sidebar">
-        <div>
+        <div class="vb-admin-sidebar__top">
             <div class="vb-admin-brand">
                 <a href="/admin" class="vb-logo">FREEBERITA<span class="vb-logo-dot">.</span></a>
-                <div class="vb-overline" style="color: #A3A3A3; margin-top: 8px;">Panel Redaksi</div>
+                <div class="vb-admin-brand__sub">Panel Redaksi</div>
             </div>
             <nav class="vb-admin-nav" aria-label="Menu Admin">
+                <div class="vb-admin-nav__group">Redaksi</div>
                 <a href="/admin" class="vb-admin-nav__link {{ 'is-active' if current_path == '/admin' }}">
+                    <span class="vb-admin-nav__num">01</span>
                     <span>Dashboard</span>
                 </a>
                 <a href="/admin/articles" class="vb-admin-nav__link {{ 'is-active' if '/admin/articles' in current_path and '/create' not in current_path }}">
+                    <span class="vb-admin-nav__num">02</span>
                     <span>Kurasi Berita</span>
                 </a>
                 <a href="/admin/articles/create" class="vb-admin-nav__link {{ 'is-active' if current_path == '/admin/articles/create' }}">
+                    <span class="vb-admin-nav__num">03</span>
                     <span>Tulis Berita Manual</span>
                 </a>
+
+                <div class="vb-admin-nav__group">Kanal &amp; Sistem</div>
                 <a href="/admin/sources" class="vb-admin-nav__link {{ 'is-active' if '/admin/sources' in current_path }}">
+                    <span class="vb-admin-nav__num">04</span>
                     <span>Sumber RSS</span>
                 </a>
                 <a href="/admin/categories" class="vb-admin-nav__link {{ 'is-active' if '/admin/categories' in current_path }}">
+                    <span class="vb-admin-nav__num">05</span>
                     <span>Kategori</span>
                 </a>
                 <a href="/admin/blacklist" class="vb-admin-nav__link {{ 'is-active' if '/admin/blacklist' in current_path }}">
+                    <span class="vb-admin-nav__num">06</span>
                     <span>Blacklist Kata</span>
                 </a>
                 <a href="/admin/users" class="vb-admin-nav__link {{ 'is-active' if '/admin/users' in current_path }}">
+                    <span class="vb-admin-nav__num">07</span>
                     <span>Kelola Admin</span>
                 </a>
                 <a href="/admin/profile" class="vb-admin-nav__link {{ 'is-active' if '/admin/profile' in current_path }}">
+                    <span class="vb-admin-nav__num">08</span>
                     <span>Profil &amp; Password</span>
                 </a>
             </nav>
         </div>
 
-        <div style="padding: 16px 24px; border-top: 2px solid #262626;">
-            {% if current_admin is defined and current_admin is not none %}
-                <div class="vb-overline" style="color: #A3A3A3;">Masuk Sebagai</div>
-                <div style="font-weight: 700; margin: 4px 0 12px;">
-                    {{ current_admin.display_name|default(current_admin.username) }}
-                    <span class="vb-mono" style="color: #A3A3A3; font-size: 12px;">(@{{ current_admin.username }})</span>
-                </div>
-            {% endif %}
-            <div class="vb-actions-row">
-                <a href="/" class="vb-btn vb-btn--secondary vb-btn--sm" style="border-color: #FAFAFA; color: #FAFAFA;">Portal Publik</a>
-                <form method="POST" action="/admin/logout" style="margin: 0;">
-                    {{ csrf_field() }}
-                    <button type="submit" class="vb-btn vb-btn--destructive vb-btn--sm">Keluar</button>
-                </form>
-            </div>
+        <div class="vb-admin-sidebar__footer">
+            <form method="POST" action="/admin/logout" style="margin: 0;">
+                {{ csrf_field() }}
+                <button type="submit" class="vb-btn vb-btn--destructive vb-btn--sm vb-admin-logout-btn">Keluar</button>
+            </form>
         </div>
     </aside>
 
-    <main class="vb-admin-main">
-        {% if session("status") %}
-            <div class="vb-alert vb-alert--success" role="status">
-                <span>{{ session("status") }}</span>
-            </div>
-        {% endif %}
-
-        {% if session("error") %}
-            <div class="vb-alert vb-alert--error" role="alert">
-                <span>{{ session("error") }}</span>
-            </div>
-        {% endif %}
-
-        {% if errors %}
-            <div class="vb-alert vb-alert--error" role="alert">
-                <div>
-                    <div class="vb-overline">Terdapat kesalahan input:</div>
-                    <ul style="margin: 6px 0 0 18px; padding: 0;">
-                        {% for field, messages in errors|items %}
-                            {% for msg in messages %}
-                                <li>{{ msg }}</li>
-                            {% endfor %}
-                        {% endfor %}
-                    </ul>
+    <div class="vb-admin-workspace">
+        <header class="vb-admin-header">
+            <div class="vb-admin-header__left">
+                <div class="vb-admin-header__status">
+                    <span class="vb-admin-status-dot" aria-hidden="true"></span>
+                    <span>VOICEBOX CMS</span>
                 </div>
             </div>
-        {% endif %}
 
-        {% block content %}{% endblock %}
-    </main>
+            <div class="vb-admin-header__right">
+                {% if current_admin is defined and current_admin is not none %}
+                    <a href="/admin/profile" class="vb-admin-user" title="Profil &amp; Password">
+                        <span class="vb-admin-user__dot" aria-hidden="true"></span>
+                        <span class="vb-admin-user__name">{{ current_admin.display_name|default(current_admin.username) }}</span>
+                        <span class="vb-admin-user__handle">@{{ current_admin.username }}</span>
+                    </a>
+                    <span class="vb-admin-header__sep" aria-hidden="true"></span>
+                {% endif %}
+                <a href="/" class="vb-admin-portal-btn">
+                    <span>Portal Publik</span>
+                    <span class="vb-mono" aria-hidden="true">&nearr;</span>
+                </a>
+            </div>
+        </header>
+
+        <main class="vb-admin-main">
+            {% if session("status") %}
+                <div class="vb-alert vb-alert--success" role="status">
+                    <span>{{ session("status") }}</span>
+                </div>
+            {% endif %}
+
+            {% if session("error") %}
+                <div class="vb-alert vb-alert--error" role="alert">
+                    <span>{{ session("error") }}</span>
+                </div>
+            {% endif %}
+
+            {% if errors %}
+                <div class="vb-alert vb-alert--error" role="alert">
+                    <div>
+                        <div class="vb-overline">Terdapat kesalahan input:</div>
+                        <ul style="margin: 6px 0 0 18px; padding: 0;">
+                            {% for field, messages in errors|items %}
+                                {% for msg in messages %}
+                                    <li>{{ msg }}</li>
+                                {% endfor %}
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
 </div>
 <script src="/js/voicebox.js" defer></script>
 </body>
