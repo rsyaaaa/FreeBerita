@@ -204,7 +204,8 @@ Seluruh halaman publik bersifat terbuka tanpa fitur login atau pendaftaran pemba
 * **Top Bar:** Menampilkan tagline *"Berita Gratis Untuk Semua, Cepat Dan Update."* di sisi kiri dan tautan akses menuju `/admin` di sisi kanan.
 * **Masthead:** Logo tipografi raksasa **FREEBERITA.** dengan garis pembatas tebal hitam, didampingi kotak pencarian cepat dan tautan **Bookmark**.
 * **Menu Navigasi Kategori:**
-  * **Tab Pengurutan di Beranda (`/`):** `TERKINI` (urutan waktu terbit terbaru lintas kategori) dan `TERPOPULER` (urutan jumlah klik tertinggi dalam 24–48 jam terakhir, dihitung melalui pencatatan `article_clicks`). Pergantian tab memuat ulang daftar berita secara halus dengan *loading skeleton*.
+  * **Tab Utama (`Utama`):** Tautan beranda (`/`) yang langsung aktif dengan garis bawah merah `#EF4444` saat berada di halaman utama.
+  * **Tab Pengurutan di Sidebar Beranda (*Sorotan Lintas Kanal*):** `TERKINI` (urutan waktu terbit terbaru lintas kategori) dan `TERPOPULER` (urutan jumlah klik tertinggi dalam 24–48 jam terakhir, dihitung melalui pencatatan `article_clicks`). Pergantian tab memuat ulang daftar berita secara halus dengan *loading skeleton*.
   * **7 Kategori Bawaan (Dinamis dari Dashboard):**
     1. Nasional & Politik
     2. Ekonomi & Bisnis

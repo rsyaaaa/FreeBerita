@@ -45,23 +45,12 @@
 <nav class="vb-catnav" aria-label="Navigasi Kategori">
     <div class="vb-container">
         <ul class="vb-catnav__list">
-            {% set is_home_page = active_tab is defined %}
             <li>
                 <a
-                    href="/?tab=terkini"
-                    class="vb-catnav__item {{ 'is-active' if active_nav == 'terkini' }}"
-                    {% if is_home_page %}data-home-tab="terkini"{% endif %}
+                    href="/"
+                    class="vb-catnav__item {{ 'is-active' if active_nav == 'utama' }}"
                 >
-                    TERKINI
-                </a>
-            </li>
-            <li>
-                <a
-                    href="/?tab=terpopuler"
-                    class="vb-catnav__item {{ 'is-active' if active_nav == 'terpopuler' }}"
-                    {% if is_home_page %}data-home-tab="terpopuler"{% endif %}
-                >
-                    TERPOPULER
+                    Utama
                 </a>
             </li>
             <li class="vb-catnav__divider" aria-hidden="true"></li>

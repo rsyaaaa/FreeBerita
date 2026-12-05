@@ -38,7 +38,7 @@ pub async fn index(Query(query): Query<HomeQuery>) -> laravel::Result<View> {
         data! {
             nav_categories,
             active_tab,
-            active_nav => active_tab,
+            active_nav => "utama",
             hero => home.hero,
             sidebar => home.sidebar,
             category_blocks => home.category_blocks,
