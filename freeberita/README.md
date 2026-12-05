@@ -1,34 +1,78 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# FREEBERITA.
 
-## About Laravel
+**Berita Gratis Untuk Semua, Cepat Dan Update.**
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+> Dokumentasi utama proyek ada di [`../README.md`](../README.md).
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+## Tampilan Aplikasi
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 1. Halaman Utama Publik (`/`)
+![Halaman Utama FreeBerita](../docs/screenshots/home.png)
 
-## Learning Laravel
+### 2. Halaman Utama Dashboard Admin (`/admin`)
+![Dashboard Admin FreeBerita](../docs/screenshots/admin-dashboard.png)
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+---
 
-## Code of Conduct
+## Penjelasan Singkat
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+**FreeBerita** adalah aplikasi portal agregator dan penerbitan berita Indonesia berbasis **RSS Feed *real-time*** yang dibangun di folder `freeberita/` menggunakan **Laravel for Rust (`0.2.0`)**, **SQLite**, dan **VoiceBox Design System**. Sumber berita otomatis berasal dari **Antara News, CNN Indonesia, CNBC Indonesia, dan Tempo**, dilengkapi fitur tulis berita manual dan kurasi redaksi di Dashboard Admin.
 
-## Security Vulnerabilities
+---
 
-Please review [our security policy](https://github.com/laravel/rust/security/policy) on how to report security vulnerabilities.
+## Fitur Utama
 
-## License
+| Bagian | Fitur | Ringkasan |
+| --- | --- | --- |
+| **Publik** | Beranda Hero & Sorotan (`/`) | Berita utama (*Pinned Hero*), tab **Terkini & Terpopuler**, 7 kategori kanal, serta muat lebih banyak. |
+| **Publik** | Kategori, Search, Pratinjau & Bookmark | Filter `/kategori/{slug}`, cari `/search`, baca pratinjau `/preview/{id}` dengan pelacak klik, dan bookmark lokal `/bookmark`. |
+| **Admin** | Dashboard & Kurasi (`/admin`) | Statistik ringkas, grafik klik terbanyak, pin hero, hide/edit/hapus artikel, serta tulis berita manual (`/admin/articles/create`). |
+| **Admin** | Sumber RSS, Kategori & Blacklist | Kelola sumber RSS & sync manual (`/admin/sources`), kategori (`/admin/categories`), kata terlarang (`/admin/blacklist`), serta akun admin (`/admin/users`, `/admin/profile`). |
+| **CLI / Cron** | Sync & Pembersihan RSS | `rss:sync` (paralel), `rss:cleanup` (retensi artikel/log klik), dan `schedule:work` (otomatis setiap 15 menit). |
 
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+
+## Tech Stack
+
+- **Framework:** Laravel for Rust `0.2.0` (Tokio, Axum, MiniJinja)
+- **Database:** SQLite (`storage/app/database.sqlite`)
+- **RSS & Sanitasi:** `feed-rs`, `html-escape`, `regex`, `url`
+
+---
+
+## Cara Install & Menjalankan Lokal
+
+Pastikan **Rust & Cargo** (`rust-version >= 1.99`) sudah terpasang, lalu jalankan perintah berikut dari dalam direktori `freeberita/`:
+
+```bash
+# 1. Siapkan konfigurasi environment & key aplikasi
+cp .env.example .env
+mkdir -p storage/app
+cargo run -- key:generate
+
+# 2. Migrasi skema SQLite & isi data awal (admin, kategori, sumber RSS)
+cargo run -- migrate
+cargo run -- db:seed
+
+# 3. Tarik berita RSS pertama kali
+cargo run -- rss:sync
+
+# 4. Jalankan web server lokal (http://127.0.0.1:8000)
+cargo run -- serve --host 127.0.0.1 --port 8000
+```
+
+Untuk menyalakan sinkronisasi RSS otomatis setiap 15 menit, jalankan di terminal terpisah:
+```bash
+cargo run -- schedule:work
+```
+
+### Akun Login Admin Default
+- **URL Login:** `http://localhost:8000/admin`
+- **Username:** `rasya` atau `rasky`
+- **Password:** `12345`
+
+### Pengujian & Pemeriksaan Kode
+```bash
+cargo test
+cargo clippy --all-targets
+```
